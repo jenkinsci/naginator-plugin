@@ -26,6 +26,7 @@ package com.chikli.hudson.plugin.naginator;
 
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
+import hudson.model.Run;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlPage;
@@ -60,6 +61,27 @@ class NaginatorCauseTest {
      */
     public String getRootURL() {
         return j.contextPath + "/";
+    }
+
+    @Test
+    void testDeserializedCauseWithoutSummaryUsesGeneralDescription() {
+        NaginatorCause cause = (NaginatorCause) Run.XSTREAM2.fromXML("""
+                <com.chikli.hudson.plugin.naginator.NaginatorCause>
+                    <sourceBuildNumber>1</sourceBuildNumber>
+                </com.chikli.hudson.plugin.naginator.NaginatorCause>
+                """);
+
+        assertEquals(Messages.NaginatorCause_DescriptionGeneral(), cause.getShortDescription());
+    }
+
+    @Test
+    void testCauseWithoutProjectHasNoJobUrlOrSourceBuild() throws Exception {
+        FreeStyleProject project = j.createFreeStyleProject();
+        FreeStyleBuild sourceBuild = j.assertBuildStatusSuccess(project.scheduleBuild2(0));
+        NaginatorCause cause = new NaginatorCause(sourceBuild);
+
+        assertNull(cause.getJobUrl());
+        assertNull(cause.getSourceBuild());
     }
 
     @Test
