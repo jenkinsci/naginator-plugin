@@ -108,6 +108,7 @@ class ProgressiveDelayTest {
         ));
         j.waitUntilNoActivity();
         FreeStyleBuild buildA2 = p.getLastBuild();
+        assertNotNull(buildA2);
 
         p.scheduleBuild2(0).get();     // buildB1
 
@@ -120,6 +121,7 @@ class ProgressiveDelayTest {
 
         j.waitUntilNoActivity();
         FreeStyleBuild buildA3 = p.getLastBuild();
+        assertNotNull(buildA3);
 
         ProgressiveDelay delay = new ProgressiveDelay(300, 0);
         assertEquals(

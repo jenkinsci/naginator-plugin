@@ -198,7 +198,7 @@ class NaginatorListenerTest {
 
             @Override
             public String getDisplayName() {
-                return null;
+                return "Fail the build";
             }
         }
     }
@@ -420,7 +420,7 @@ class NaginatorListenerTest {
             OutputStream os;
             try {
                 FilePath workspace = build.getWorkspace();
-                assert workspace != null;
+                assertNotNull(workspace);
                 os = workspace.child(filename).write();
             } catch (IOException | InterruptedException e) {
                 e.printStackTrace(listener.getLogger());

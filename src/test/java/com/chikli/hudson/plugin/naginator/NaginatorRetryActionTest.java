@@ -20,13 +20,14 @@ import java.util.List;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @WithJenkins
 class NaginatorRetryActionTest {
 
-    private static JenkinsRule j;
+    private static final String ORIGINAL_USER_ID = "naginator";
 
-    private User user;
+    private static JenkinsRule j;
 
     private FreeStyleProject project;
 
@@ -38,7 +39,8 @@ class NaginatorRetryActionTest {
     @BeforeEach
     void setUp() throws Exception {
         j.jenkins.setSecurityRealm(j.createDummySecurityRealm());
-        user = User.getById("naginator", true);
+        User user = User.getById(ORIGINAL_USER_ID, true);
+        assertNotNull(user);
         project = j.createFreeStyleProject();
         project.getBuildersList().add(new FailureBuilder());
         project.getPublishersList().add(new NaginatorPublisher(
@@ -60,6 +62,7 @@ class NaginatorRetryActionTest {
     void testRetryUserCause() throws Exception {
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
             User retryUser = User.getById("retry", true);
+            assertNotNull(retryUser);
 
             FreeStyleBuild b = project.getBuildByNumber(3);
             try (ACLContext ignored = ACL.as(retryUser)) {
@@ -80,7 +83,7 @@ class NaginatorRetryActionTest {
         FreeStyleBuild b = project.getBuildByNumber(3);
         UserIdCause cause = b.getCause(UserIdCause.class);
         assertThat(cause, is(notNullValue()));
-        assertThat(cause.getUserId(), is(user.getId()));
+        assertThat(cause.getUserId(), is(ORIGINAL_USER_ID));
     }
 
     @Test
