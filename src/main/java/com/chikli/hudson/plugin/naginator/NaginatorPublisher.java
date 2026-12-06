@@ -194,7 +194,7 @@ public class NaginatorPublisher extends Notifier {
 
     @Override
     public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener) throws InterruptedException, IOException {
-        if (build instanceof MatrixRun) {
+        if (build instanceof MatrixRun matrixRun) {
             if (
                     getRegexpForMatrixStrategy() == RegexpForMatrixStrategy.TestChildrenRetriggerMatched
                     && !isRerunMatrixPart()
@@ -202,7 +202,7 @@ public class NaginatorPublisher extends Notifier {
                 listener.getLogger().println("[Naginator] Warning: TestChildrenRetriggerMatched doesn't work without rerunMatrixPart");
             }
             
-            MatrixBuild parent = ((MatrixRun)build).getParentBuild();
+            MatrixBuild parent = matrixRun.getParentBuild();
             if (parent.getAction(NaginatorPublisherScheduleAction.class) == null) {
                 // No strict exclusion is required
                 // as it doesn't matter if the action gets duplicated.

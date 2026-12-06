@@ -76,8 +76,8 @@ class NaginatorScheduleActionTest {
         @Override
         public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener)
                 throws InterruptedException, IOException {
-            if (build instanceof MatrixRun) {
-                MatrixBuild parent = ((MatrixRun) build).getParentBuild();
+            if (build instanceof MatrixRun matrixRun) {
+                MatrixBuild parent = matrixRun.getParentBuild();
                 if (parent.getAction(NaginatorScheduleAction.class) == null) {
                     for (NaginatorScheduleAction action : actions) {
                         parent.addAction(action);

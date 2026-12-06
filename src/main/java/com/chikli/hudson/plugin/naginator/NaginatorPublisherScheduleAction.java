@@ -110,11 +110,11 @@ public class NaginatorPublisherScheduleAction extends NaginatorScheduleAction {
             }
         } else if (
                 isCheckRegexp()
-                && (run instanceof MatrixBuild)
+                && run instanceof MatrixBuild matrixBuild
                 && getRegexpForMatrixStrategy() == RegexpForMatrixStrategy.TestChildrenRetriggerAll
         ) {
             // check should be performed for child builds here.
-            if (!testRegexpForFailedChildren((MatrixBuild)run, listener)) {
+            if (!testRegexpForFailedChildren(matrixBuild, listener)) {
                 return false;
             }
         }
