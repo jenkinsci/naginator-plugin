@@ -44,9 +44,8 @@ public class NaginatorListener extends RunListener<AbstractBuild<?,?>> {
                 List<Combination> combsToRerun = new ArrayList<Combination>();
 
                 if (action.isRerunMatrixPart()) {
-                    if (build instanceof MatrixBuild) {
-                        MatrixBuild mb = (MatrixBuild) build;
-                        List<MatrixRun> matrixRuns = mb.getRuns();
+                    if (build instanceof MatrixBuild matrixBuild) {
+                        List<MatrixRun> matrixRuns = matrixBuild.getRuns();
 
                         for (MatrixRun r : matrixRuns) {
                             if (r.getNumber() == build.getNumber()) {
