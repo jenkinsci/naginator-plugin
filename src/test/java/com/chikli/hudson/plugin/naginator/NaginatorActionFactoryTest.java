@@ -25,7 +25,6 @@
 package com.chikli.hudson.plugin.naginator;
 
 import com.google.common.collect.Sets;
-import hudson.Functions;
 import hudson.model.AbstractBuild;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -36,12 +35,12 @@ import hudson.security.AuthorizationMatrixProperty;
 import hudson.security.Permission;
 import hudson.security.ProjectMatrixAuthorizationStrategy;
 import jenkins.model.Jenkins;
-import org.htmlunit.ElementNotFoundException;
 import org.jenkinsci.plugins.matrixauth.PermissionEntry;
 import org.jenkinsci.plugins.matrixauth.inheritance.InheritParentStrategy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Actions;
 import org.jvnet.hudson.test.FailureBuilder;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.JenkinsRule.WebClient;
@@ -52,7 +51,8 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.jenkinsci.plugins.matrixauth.AuthorizationType.EITHER;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  *
@@ -73,16 +73,12 @@ class NaginatorActionFactoryTest {
         r.jenkins.setAuthorizationStrategy(null);
     }
 
-    private String getRetryLinkFor(AbstractBuild<?, ?> b) {
-        return Functions.joinPath(r.contextPath, b.getUrl(), "retry") + "/";
-    }
-
     private void assertRetryLinkExists(AbstractBuild<?, ?> b, WebClient wc) throws Exception {
-        wc.getPage(b).getAnchorByHref(getRetryLinkFor(b));
+        assertTrue(Actions.hasAction(wc.getPage(b), "Retry"));
     }
 
-    private void assertRetryLinkNotExists(AbstractBuild<?, ?> b, WebClient wc) {
-        assertThrows(ElementNotFoundException.class, () -> wc.getPage(b).getAnchorByHref(getRetryLinkFor(b)));
+    private void assertRetryLinkNotExists(AbstractBuild<?, ?> b, WebClient wc) throws Exception {
+        assertFalse(Actions.hasAction(wc.getPage(b), "Retry"));
     }
 
     private void assertRetryLinkExists(AbstractBuild<?, ?> b) throws Exception {
@@ -91,7 +87,7 @@ class NaginatorActionFactoryTest {
         }
     }
 
-    private void assertRetryLinkNotExists(AbstractBuild<?, ?> b) {
+    private void assertRetryLinkNotExists(AbstractBuild<?, ?> b) throws Exception {
         try (WebClient webClient = r.createWebClient()) {
             assertRetryLinkNotExists(b, webClient);
         }
